@@ -355,12 +355,12 @@
   },
   "face_fire_base_m": {
    "s": "head",
-   "x": 211,
-   "y": 48,
-   "w": 603,
-   "h": 757,
+   "x": 259,
+   "y": 37,
+   "w": 508,
+   "h": 712,
    "ph": false,
-   "chinY": 798
+   "chinY": 740
   },
   "face_long_base": {
    "s": "head",

@@ -426,7 +426,8 @@ const BANNED = ['剋', '短命', '夭', '破財', '凶', '孤', '刑', '敗', '�
 // 星數門檻：該運分數 ÷ 該運理論最高分
 const STAR_STEPS = [0.12, 0.22, 0.32, 0.44];
 
-const SKINS = [[247,205,181], [255,226,208], [236,188,150], [214,160,120], [176,120,84], [128,84,58]];
+// 最深的兩個膚色 2026-11-27 拿掉了；舊存檔、舊連結選到那兩個的，會變成現在最深的那個
+const SKINS = [[247,205,181], [255,226,208], [236,188,150], [214,160,120]];
 // 後髮（存檔欄位沿用 hair，舊連結才打得開；新的只能加在後面）
 const HAIRS = [
   {id: 'none', name: '光頭'}, {id: 'short', name: '短髮'}, {id: 'bob', name: '鮑伯頭'},
@@ -517,6 +518,7 @@ const save = {
 };
 let store = save.load();
 let ch = Object.assign(defaultChar(), store.character || {});
+if (ch.skin >= SKINS.length) ch.skin = SKINS.length - 1;
 store.titles = store.titles || [];
 function persist() { store.character = ch; save.write(store); }
 function sessionId() {
@@ -627,6 +629,18 @@ function chinYOf(c) {
   return STRETCH_Y + (base - STRETCH_Y) * (1 + sl(c.lower, .07));
 }
 const STRETCH_Y = 560;
+// 下巴往上 70 那一列的臉寬，跟切脖子時用的那張臉比，算出脖子頂端要放大縮小多少
+function jawWidth(fid) {
+  const jaw = jawOf(fid); let lo = -1, hi = -1;
+  const ch = Math.max(...jaw), row = ch - 70;
+  for (let x = 0; x < jaw.length; x++) if (jaw[x] >= row) { if (lo < 0) lo = x; hi = x; }
+  return hi - lo;
+}
+function neckScale(fid, gender) {
+  const ref = gender === 1 && IT.face_oval_base_m ? 'face_oval_base_m' : 'face_oval_base';
+  if (!IMG[fid] || !IMG[ref]) return 1;
+  return Math.min(1.3, Math.max(.8, jawWidth(fid) / jawWidth(ref)));
+}
 // 每種臉的下巴線：每一欄最下面那個不透明的點（頭部座標），算一次就存起來
 const jawCache = {};
 function jawOf(fid) {
@@ -654,7 +668,15 @@ function renderHead(c) {
       s.save(); s.beginPath(); s.moveTo(0, 2000);
       for (let x = 0; x <= HC_W; x += 4) { const j = jaw[x]; s.lineTo(x, j < 0 ? 2000 : (j > STRETCH_Y ? STRETCH_Y + (j - STRETCH_Y) * lowK : j) - 14); }
       s.lineTo(HC_W, 2000); s.closePath(); s.clip();
-      s.drawImage(IMG[nk], n.x, n.y + dy, n.w, n.h); s.restore();
+      // 脖子配合臉型：下巴寬的臉脖子跟著寬，窄的跟著窄；越往下越接近原本寬度，才接得上衣領和身體
+      const sTop = neckScale(fid, c.gender), im = IMG[nk], kx = im.naturalWidth / n.w, ky = im.naturalHeight / n.h;
+      const y0 = n.y + dy, top = HD.chin - 120, bot = HD.chin + 230, cx = HD.cx;
+      for (let y = 0; y < n.h; y += 6) {
+        const yy = y0 + y, t = Math.min(1, Math.max(0, (yy - top) / (bot - top))), sx = sTop + (1 - sTop) * t;
+        const x0 = cx + (n.x - cx) * sx;
+        s.drawImage(im, 0, y * ky, im.naturalWidth, 6 * ky + 1, x0, yy, n.w * sx, 6.5);
+      }
+      s.restore();
     }
     const it = IT[fid], im = IMG[fid], ry = im.naturalHeight / it.h, hTop = STRETCH_Y - it.y;
     s.drawImage(im, 0, 0, im.naturalWidth, hTop * ry, it.x, it.y, it.w, hTop);
@@ -1138,7 +1160,7 @@ function decodeChar(s) {
     ENC_PARTS.forEach(k => { const v = b[i++]; if (PARTS[k]) c[k] = fit(v, PARTS[k].options.length); });
     SLIDERS.forEach(sd => { const v = b[i++]; c[sd.id] = v === undefined ? 50 : Math.min(100, v * 5); });
     const m = b[i++] || 0; c.moles = MOLES.filter((x, j) => m & (1 << j)).map(x => x.id).slice(0, 3);
-    ENC_TAIL.forEach(([k, n]) => { c[k] = fit(b[i++], n); });
+    ENC_TAIL.forEach(([k, n]) => { const v = b[i++]; c[k] = (k === 'skin' && Number.isInteger(v) && v >= n) ? n - 1 : fit(v, n); });
     return c;
   } catch { return null; }
 }
