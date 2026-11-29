@@ -631,6 +631,37 @@ function chinYOf(c) {
   return STRETCH_Y + (base - STRETCH_Y) * (1 + sl(c.lower, .07));
 }
 const STRETCH_Y = 560;
+// 耳朵定位：照面相「耳上齊眉、耳下齊鼻」，上下對到眉毛；左右貼著這個臉型在耳朵高度的實際邊緣
+const alphaCache = {};
+function alphaOf(id) {   // 圖層在頭部座標裡的透明度（1024×1100），算一次存起來
+  if (alphaCache[id]) return alphaCache[id];
+  const it = IT[id], cv = mk(HC_W, 1100), x = cv.getContext('2d', {willReadFrequently: true});
+  x.drawImage(IMG[id], it.x, it.y, it.w, it.h);
+  const d = x.getImageData(0, 0, HC_W, 1100).data, a = new Uint8Array(HC_W * 1100);
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+  return alphaCache[id] = a;
+}
+const earFitCache = {};
+function fitEar(earId, fid) {
+  const k = earId + '|' + fid; if (earFitCache[k]) return earFitCache[k];
+  if (!IMG[earId] || !IMG[fid]) return earFitCache[k] = {dx: 0, dy: 0};
+  const ea = alphaOf(earId), fa = alphaOf(fid), cx = Math.round(HD.cx);
+  // 左耳實際的上緣、下緣
+  let top = -1, bot = -1;
+  for (let y = 0; y < 1100; y++) for (let x = 0; x < cx - 60; x++) if (ea[y * HC_W + x] > 100) { if (top < 0) top = y; bot = y; break; }
+  if (top < 0) return earFitCache[k] = {dx: 0, dy: 0};
+  const browTop = IT.brows_flat ? IT.brows_flat.y : HD.eyeY - 75;
+  const dy = Math.round(browTop + 5 - top);
+  const row = Math.round((top + bot) / 2);   // 耳朵中間那一列（還沒移動前）
+  // 這一列左耳最靠內的點，跟臉在「移動後那一列」的左邊緣
+  let inner = -1;
+  for (let x = cx - 60; x >= 0; x--) if (ea[row * HC_W + x] > 100) { inner = x; break; }
+  const fr = Math.min(1099, Math.max(0, row + dy));
+  let edge = -1;
+  for (let x = 0; x < cx; x++) if (fa[fr * HC_W + x] > 100) { edge = x; break; }
+  const dx = (inner < 0 || edge < 0) ? 0 : inner - (edge + 10);   // 耳朵內緣塞進臉邊 10 點，蓋住的部分會被擦掉
+  return earFitCache[k] = {dx, dy};
+}
 // 下巴往上 70 那一列的臉寬，跟切脖子時用的那張臉比，算出脖子頂端要放大縮小多少
 function jawWidth(fid) {
   const jaw = jawOf(fid); let lo = -1, hi = -1;
@@ -658,7 +689,7 @@ function renderHead(c) {
   const headKey = [faceId(c), c.gender, c.ears, c.skin, c.chin, c.brows, c.eyes, c.nose, c.mouth, c.moles.join('.'), c.upper, c.mid, c.lower, c.browDist, c.eyeSize, c.noseWidth, c.mouthSize, c.featY, c.hair, c.bang, c.hairColor].join('|');
   if (cache.head === headKey) return; cache.head = headKey;
   const fid = faceId(c), fm = META.faces[fid] || {hwEar: HD.hwEar};
-  const earId = 'ears_' + PARTS.ears.options[c.ears].id, earDx = (fm.hwEar || HD.hwEar) - HD.hwEar;
+  const earId = 'ears_' + PARTS.ears.options[c.ears].id, earFit = fitEar(earId, fid);
   const lowK = 1 + sl(c.lower, .07), fy = sl(c.featY, 14);
   const skinKey = [fid, c.skin, c.lower, c.featY, c.gender].join('|');
   if (cache.skin !== skinKey) {
@@ -688,10 +719,12 @@ function renderHead(c) {
     cache.skin = skinKey;
   }
   // 耳朵自己一層：畫在後髮前面、前髮後面，一樣跟著膚色換
-  const earKey = [earId, earDx, fy, c.skin].join('|');
+  const earKey = [earId, fid, c.lower, fy, c.skin].join('|');
   if (cache.ear !== earKey) {
     const e = earC.getContext('2d', {willReadFrequently: true}); e.clearRect(0, 0, HC_W, HC_H); e.save(); e.translate(0, OY);
-    drawPair(e, earId, {dx: earDx, dy: fy}); e.restore();
+    drawPair(e, earId, {dx: earFit.dx, dy: earFit.dy + fy}); e.restore();
+    // 耳朵現在畫在臉前面，蓋到臉的部分擦掉，看起來就像從臉旁邊長出來
+    e.save(); e.globalCompositeOperation = 'destination-out'; e.drawImage(skinC, 0, 0); e.restore();
     if (c.skin) { const d = e.getImageData(0, OY, HC_W, 1060); recolorSkin(d.data, SKINS[c.skin], 95, 55, true); e.putImageData(d, 0, OY); }
     cache.ear = earKey;
   }

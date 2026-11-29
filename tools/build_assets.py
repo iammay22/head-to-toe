@@ -830,14 +830,76 @@ def placeholder_ui():
 
 
 # ---------- 主程式 ----------
+# ── 借圖：用舊畫風（ART_SET）時，某些部位改用 raw/ 裡使用者的新圖 ────────────
+# ART_BORROW 檔每行一個前綴，例如 eyes_、bangs_、hairback_、hand_。
+# 頭部的圖先在新標準頭上切好，再把位置從新標準頭換算到現在的標準頭（頭寬、頭頂到下巴的高度、中線）。
+def _borrow_list():
+    p = os.path.join(ROOT, 'ART_BORROW')
+    return [l.strip() for l in open(p) if l.strip() and not l.startswith('#')] if os.path.exists(p) else []
+
+
+def borrow_head(geo):
+    global RAW, OUT, ITEMS, SKIN
+    pre = [x for x in _borrow_list() if not x.startswith('hand_')]
+    src = os.path.join(ROOT, 'raw', 'head')
+    if not pre or os.path.abspath(RAW) == os.path.abspath(os.path.join(ROOT, 'raw')) or not os.path.isdir(src):
+        return
+    import tempfile, shutil
+    tmp = tempfile.mkdtemp()
+    os.makedirs(os.path.join(tmp, 'head'))
+    for f in os.listdir(src):
+        n = os.path.splitext(f)[0]
+        if n == 'base' or any(n.startswith(x) for x in pre):
+            shutil.copy(os.path.join(src, f), os.path.join(tmp, 'head', f))
+    keep = (RAW, OUT, ITEMS, SKIN)
+    RAW, OUT, ITEMS = tmp, os.path.join(tmp, 'out'), {}
+    os.makedirs(OUT)
+    LOG.append('── 借用新圖（在新標準頭上切）──')
+    ngeo, _, _ = process_head()
+    got = {k: v for k, v in ITEMS.items() if not v['ph'] and any(k.startswith(x) for x in pre)}
+    RAW, OUT, ITEMS, SKIN = keep
+    # 新標準頭 → 現在的標準頭
+    def width(g):
+        hw = g['hw']; return 2 * float(max(hw.values() if isinstance(hw, dict) else hw))
+    sx = width(geo) / width(ngeo)
+    sy = (geo['chin'] - geo['top']) / (ngeo['chin'] - ngeo['top'])
+    for k, v in got.items():
+        v = dict(v)
+        x1, y1 = v['x'] + v['w'], v['y'] + v['h']
+        X0 = geo['cx'] + (v['x'] - ngeo['cx']) * sx; X1 = geo['cx'] + (x1 - ngeo['cx']) * sx
+        Y0 = geo['top'] + (v['y'] - ngeo['top']) * sy; Y1 = geo['top'] + (y1 - ngeo['top']) * sy
+        v.update(x=round(X0, 1), y=round(Y0, 1), w=round(X1 - X0, 1), h=round(Y1 - Y0, 1))
+        ITEMS[k] = v
+        f = os.path.join(tmp, 'out', k + '.webp')
+        if os.path.exists(f):
+            shutil.copy(f, os.path.join(OUT, k + '.webp'))
+    LOG.append(f'── 借用新圖 {len(got)} 張，換算比例 寬 {sx:.3f}、高 {sy:.3f} ──')
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def borrow_ui():
+    global RAW
+    if not any(x.startswith('hand_') for x in _borrow_list()):
+        return
+    if os.path.abspath(RAW) == os.path.abspath(os.path.join(ROOT, 'raw')):
+        return
+    keep = RAW
+    RAW = os.path.join(ROOT, 'raw')
+    process_ui()
+    RAW = keep
+    LOG.append('── 手部特寫借用 raw/ui ──')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith(('.webp', '.svg')):
             os.remove(os.path.join(OUT, f))
     geo, _, _ = process_head()
+    borrow_head(geo)
     anchor, zones = process_body(geo)
     process_ui()
+    borrow_ui()
     global FY
     sy = (geo['chin'] - geo['eyeY']) / (745 - 408)   # 佔位圖原本照舊標準人畫的，換算到新標準人的五官位置
     FY = (lambda y: geo['eyeY'] + (y - 408) * sy, sy)
