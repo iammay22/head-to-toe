@@ -604,8 +604,8 @@ function drawPair(ctx, id, o) {
   const split = HD.cx - it.x, sx = im.naturalWidth / it.w || 1;
   for (const side of [-1, 1]) {
     const x0 = side < 0 ? 0 : split, w = side < 0 ? split : it.w - split;
-    const cx = it.x + x0 + w / 2 + side * (o.dx || 0), cy = it.y + it.h / 2 + (o.dy || 0), s = o.scale || 1;
-    ctx.drawImage(im, x0 * sx, 0, w * sx, im.naturalHeight, cx - w * s / 2, cy - it.h * s / 2, w * s, it.h * s);
+    const cx = it.x + x0 + w / 2 + side * (o.dx || 0), cy = it.y + it.h / 2 + (o.dy || 0), s = o.scale || 1, sy = o.sy || s;
+    ctx.drawImage(im, x0 * sx, 0, w * sx, im.naturalHeight, cx - w * s / 2, cy - it.h * sy / 2, w * s, it.h * sy);
   }
 }
 function tinted(id, color) {
@@ -642,18 +642,15 @@ function alphaOf(id) {   // 圖層在頭部座標裡的透明度（1024×1100）
   return alphaCache[id] = a;
 }
 const earFitCache = {};
-function fitEar(earId, fid, nid) {
-  const k = earId + '|' + fid + '|' + nid; if (earFitCache[k]) return earFitCache[k];
+function fitEar(earId, fid, target) {
+  target = Math.round(target); const k = earId + '|' + fid + '|' + target; if (earFitCache[k]) return earFitCache[k];
   if (!IMG[earId] || !IMG[fid]) return earFitCache[k] = {dx: 0, dy: 0};
   const ea = alphaOf(earId), fa = alphaOf(fid), cx = Math.round(HD.cx);
   // 左耳實際的上緣、下緣
   let top = -1, bot = -1;
   for (let y = 0; y < 1100; y++) for (let x = 0; x < cx - 60; x++) if (ea[y * HC_W + x] > 100) { if (top < 0) top = y; bot = y; break; }
   if (top < 0) return earFitCache[k] = {dx: 0, dy: 0};
-  // 耳朵和鼻子等高：耳朵上下的中點對齊鼻子上下的中點
-  let nt = -1, nb = -1;
-  if (IMG[nid]) { const na = alphaOf(nid); for (let y = 0; y < 1100; y++) for (let x = cx - 120; x < cx + 120; x++) if (na[y * HC_W + x] > 100) { if (nt < 0) nt = y; nb = y; break; } }
-  const target = nt < 0 ? HD.eyeY + 120 : (nt + nb) / 2;
+  // 耳朵和鼻子等高：耳朵上下的中點對齊鼻子上下的中點（target 由 layoutFace 算好傳進來）
   const dy = Math.round(target - (top + bot) / 2);
   const row = Math.round((top + bot) / 2);   // 耳朵中間那一列（還沒移動前）
   // 這一列左耳最靠內的點，跟臉在「移動後那一列」的左邊緣
@@ -693,7 +690,11 @@ function xsOf(c, y) {
   const male = c.gender === 1 && !IMG.body_base_m, shK = [0, .08, -.06][c.shoulder], wK = 1 + sl(c.weight, .06);
   const r = sm(Z.neck + 10, Z.shoulder + 30, y), rs = 1 - sm(620, 1000, y);
   let v = wK * (1 + shK * rs);
-  if (male) v *= (1 + .07 * rs) * (1 - .05 * sm(700, 950, y) * (1 - sm(1150, 1350, y)));
+  if (male) v *= (1 + .1 * rs) * (1 - .05 * sm(700, 950, y) * (1 - sm(1150, 1350, y)));   // 男生：肩寬、腰臀直
+  else if (c.gender !== 1) {   // 女生：肩膀窄、腰收、臀部稍寬
+    const up = 1 - sm(560, 900, y), waist = sm(720, 860, y) * (1 - sm(900, 1020, y)), hip = sm(960, 1060, y) * (1 - sm(1200, 1400, y));
+    v *= (1 - .12 * up) * (1 - .06 * waist) * (1 + .04 * hip);
+  }
   return 1 + r * (v - 1);
 }
 // 脖子：用身體圖量到的衣領線和原本脖子寬度，在頭部座標裡畫一條向量脖子
@@ -706,17 +707,17 @@ function drawNeck(s, c, fid, lowK) {
   // 左右對稱：每一列取左右兩邊離中線的平均
   const cxB = AN.cx, half = N.edges.map(([y, l, r]) => [y, (r - l) / 2]);
   const peak = N.collar.reduce((a, p) => (p[0] < cxB && p[1] < a[1] ? p : a), [0, 1e9]);   // 左邊衣領最高的那一點，脖子在這裡張開接上肩線
-  const hw0 = N.w0, sTop = neckScale(fid, c.gender) * (c.gender === 1 ? 1.08 : 1), yf = N.yf;
+  const hw0 = N.w0, sTop = neckScale(fid, c.gender) * (c.gender === 1 ? 1.08 : .92);
   // 用這張臉自己的下巴位置（圓臉、男生臉的下巴不一定在基準位置）
   const jm = Math.max(...jaw), chinH = jm > STRETCH_Y ? STRETCH_Y + (jm - STRETCH_Y) * lowK : jm;
   const chinB = AN.top + (chinH - HD.top) * k;
   const yTop = chinB - 140 * k;   // 從下巴上面一段開始，上緣藏在臉後面
-  const hwAt = yb => {
-    if (yb <= yf) { const t = Math.max(0, Math.min(1, (yb - chinB + 20) / (yf - chinB + 20))); return hw0 * (sTop + (1 - sTop) * t * t); }
-    // 張開的那段：從 yf 的寬度用一條圓弧曲線接到衣領最高點
-    const t = Math.min(1, (yb - yf) / (peak[1] - yf)), w1 = cxB - peak[0];
-    return hw0 + (w1 - hw0) * (1 - Math.cos(t * Math.PI / 2));
-  };
+  // 兩邊是向內凹的雙曲線：頂點在下巴下面一點（最窄），越往下張得越開，最後接到衣領最高點
+  // 脖子上段藏在臉後面：下巴往上 70～140 這段臉最窄的地方，脖子不能比它寬，不然會從下顎旁邊露出來
+  let fHalf = 1e9; for (let y = chinH - 140; y <= chinH - 70; y += 10) { const [fl, fr] = faceRow(fid, y); if (fl >= 0) fHalf = Math.min(fHalf, (fr - fl) / 2); }
+  const a = Math.min(hw0 * sTop, (fHalf - 16) * k), yv = chinB + 10 * k, w1 = cxB - peak[0];
+  const m = Math.sqrt(Math.max(1, w1 * w1 - a * a)) / Math.max(1, peak[1] - yv);
+  const hwAt = yb => Math.sqrt(a * a + (yb > yv ? ((yb - yv) * m) ** 2 : 0));
   const left = [], right = [];
   for (let yb = yTop; yb <= peak[1]; yb += 1.5) { const w = hwAt(yb); left.push([toX(cxB - w, yb), toY(yb)]); right.push([toX(cxB + w, yb), toY(yb)]); }
   const col = N.collar.filter(p => p[0] >= peak[0] && p[0] <= 2 * cxB - peak[0]);
@@ -747,11 +748,63 @@ function drawNeck(s, c, fid, lowK) {
   for (const side of [left, right]) { s.beginPath(); s.moveTo(...side[0]); for (const p of side) s.lineTo(...p); s.stroke(); }
   s.restore();
 }
+// 圖層實際有畫東西的範圍 [x0, y0, x1, y1]（頭部座標）；只看左半邊時 half = true
+const bbCache = {};
+function bbOf(id, half) {
+  const key = id + (half ? '|L' : ''); if (bbCache[key]) return bbCache[key];
+  if (!IMG[id]) return null;
+  const a = alphaOf(id), xe = half ? Math.round(HD.cx) - 8 : HC_W;
+  let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+  for (let y = 0; y < 1100; y++) for (let x = 0; x < xe; x++) if (a[y * HC_W + x] > 100) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return bbCache[key] = [x0, y0, x1, y1];
+}
+// 臉在某一列的左右邊
+function faceRow(fid, y) {
+  const a = alphaOf(fid), r = Math.max(0, Math.min(1099, Math.round(y))); let l = -1, rr = -1;
+  for (let x = 0; x < HC_W; x++) if (a[r * HC_W + x] > 100) { if (l < 0) l = x; rr = x; }
+  return [l, rr];
+}
+// 三庭五眼：五官的位置和大小跟著這張臉算
+//   五眼：眼睛那一列的臉寬分五等份，一隻眼一份，兩眼中間也空一份
+//   三庭：眉毛到鼻底 = 鼻底到下巴；嘴巴在鼻底到下巴的上三分之一
+function layoutFace(c, fid) {
+  const lowK = 1 + sl(c.lower, .07), fy = sl(c.featY, 14), eyeDy = sl(c.upper, 22) + fy, L = {fy, eyeDy};
+  const eid = 'eyes_' + PARTS.eyes.options[c.eyes].id, eit = IT[eid], eb = bbOf(eid, true);
+  const eyeMid = (eb[1] + eb[3]) / 2 + eyeDy;
+  const [fl, fr] = faceRow(fid, eyeMid), W = fr - fl;
+  // 眼睛圖連著眼影，看得到的眼睛大約是整塊寬度的八成，所以整塊放到一份的 1.25 倍
+  const u = W / 5, wE = u * 1.25 * (1 + sl(c.eyeSize, .15)), sE = wE / (eb[2] - eb[0]);
+  const hcE = (eit.x + HD.cx) / 2, ec = (eb[0] + eb[2]) / 2;   // drawPair 左半邊的縮放中心
+  const eyeCx = HD.cx - u;   // 左眼中心：離中線剛好一隻眼寬（兩眼中間空一隻眼）
+  L.eye = {id: eid, scale: sE, dx: hcE + (ec - hcE) * sE - eyeCx, dy: eyeDy};
+  L.eyeCx = eyeCx; L.eyeBot = eit.y + eit.h / 2 + eyeDy + (eb[3] - eit.y - eit.h / 2) * sE;
+  // 眉毛：寬度比眼睛多一點，中心對著眼睛
+  const bid = 'brows_' + PARTS.brows.options[c.brows].id, bit = IT[bid], bb = bbOf(bid, true);
+  const wB = u * 1.35, sB = wB / (bb[2] - bb[0]), hcB = (bit.x + HD.cx) / 2, bc = (bb[0] + bb[2]) / 2;
+  L.brow = {id: bid, scale: sB, sy: 1, dx: hcB + (bc - hcB) * sB - eyeCx + sl(c.browDist, 14), dy: eyeDy};
+  const browY = 381 + eyeDy;   // 眉毛下緣（平眉的位置）
+  // 下巴：這張臉自己的下巴
+  const jaw = jawOf(fid), jm = Math.max(...jaw), chin = jm > STRETCH_Y ? STRETCH_Y + (jm - STRETCH_Y) * lowK : jm;
+  const NB = browY + (chin - browY) / 2;
+  const nid = 'nose_' + PARTS.nose.options[c.nose].id, n = IT[nid], nb = bbOf(nid), nh = nb[3] - nb[1];
+  const nW = 1 + sl(c.noseWidth, .18);
+  let nTop = nb[1] + eyeDy * .6, nK = 1 + sl(c.mid, .15);
+  if (nh > 100) nK *= Math.min(1.3, Math.max(.8, (NB - nTop) / nh));   // 長鼻子：拉長或縮短到鼻底
+  else nTop = NB - nh * nK;                                             // 短鼻子：整個移過去
+  L.nose = {id: nid, x: HD.cx - (HD.cx - n.x) * nW, y: nTop - (nb[1] - n.y) * nK, w: n.w * nW, h: n.h * nK, top: nTop, bot: nTop + nh * nK};
+  const mid = 'mouth_' + PARTS.mouth.options[c.mouth].id, m = IT[mid], mb = bbOf(mid), mS = 1 + sl(c.mouthSize, .15);
+  const line = (mb[1] + mb[3]) / 2;   // 嘴唇中線
+  const ML = L.nose.bot + (chin - L.nose.bot) / 3 + sl(c.lower, 10);
+  const mcx = m.x + m.w / 2;
+  L.mouth = {id: mid, x: mcx - m.w * mS / 2, y: ML - (line - m.y) * mS, w: m.w * mS, h: m.h * mS, line: ML, half: (mb[2] - mb[0]) / 2 * mS};
+  L.chin = chin; L.earTarget = (L.nose.top + L.nose.bot) / 2 - fy;
+  return L;
+}
 function renderHead(c) {
   const headKey = [faceId(c), c.gender, c.ears, c.skin, c.chin, c.brows, c.eyes, c.nose, c.mouth, c.moles.join('.'), c.upper, c.mid, c.lower, c.browDist, c.eyeSize, c.noseWidth, c.mouthSize, c.featY, c.hair, c.bang, c.hairColor, c.weight, c.shoulder].join('|');
   if (cache.head === headKey) return; cache.head = headKey;
   const fid = faceId(c), fm = META.faces[fid] || {hwEar: HD.hwEar};
-  const earId = 'ears_' + PARTS.ears.options[c.ears].id, nid0 = 'nose_' + PARTS.nose.options[c.nose].id, earFit = fitEar(earId, fid, nid0);
+  const earId = 'ears_' + PARTS.ears.options[c.ears].id, LY = layoutFace(c, fid), earFit = fitEar(earId, fid, LY.earTarget);
   const lowK = 1 + sl(c.lower, .07), fy = sl(c.featY, 14);
   const skinKey = [fid, c.skin, c.lower, c.featY, c.gender, c.weight, c.shoulder].join('|');
   if (cache.skin !== skinKey) {
@@ -766,7 +819,7 @@ function renderHead(c) {
     cache.skin = skinKey;
   }
   // 耳朵自己一層：畫在後髮前面、前髮後面，一樣跟著膚色換
-  const earKey = [earId, fid, nid0, c.lower, fy, c.skin].join('|');
+  const earKey = [earId, fid, Math.round(LY.earTarget), c.lower, fy, c.skin].join('|');
   if (cache.ear !== earKey) {
     const e = earC.getContext('2d', {willReadFrequently: true}); e.clearRect(0, 0, HC_W, HC_H); e.save(); e.translate(0, OY);
     drawPair(e, earId, {dx: earFit.dx, dy: earFit.dy + fy}); e.restore();
@@ -778,26 +831,22 @@ function renderHead(c) {
   const h = headC.getContext('2d'); h.clearRect(0, 0, HC_W, HC_H); h.drawImage(skinC, 0, 0, HC_W, 1300, 0, 0, HC_W, 1300); h.save(); h.translate(0, OY);
   const chinY = chinYOf(c), cid = PARTS.chin ? PARTS.chin.options[c.chin || 0].id : '';
   if (cid === 'double' || cid === 'cleft') { const m = IT['chinmark_' + cid]; h.drawImage(IMG['chinmark_' + cid], m.x, m.y + chinY, m.w, m.h); }
-  const eyeDy = sl(c.upper, 22) + fy;
   // 眼睛圖層邊緣帶一點原本的膚色和腮紅，跟著膚色一起換（只動亮的部分，不動瞳孔和眼線）
   const t = tmpC.getContext('2d', {willReadFrequently: true}); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, HC_W, 700);
-  drawPair(t, 'eyes_' + PARTS.eyes.options[c.eyes].id, {dy: eyeDy, scale: 1 + sl(c.eyeSize, .15)});
+  drawPair(t, LY.eye.id, LY.eye);
   if (c.skin) { const ed = t.getImageData(0, 250, HC_W, 340); recolorSkin(ed.data, SKINS[c.skin], 150, 60); t.putImageData(ed, 0, 250); }
   h.drawImage(tmpC, 0, 0, HC_W, 700, 0, 0, HC_W, 700);
-  drawPair(h, 'brows_' + PARTS.brows.options[c.brows].id, {dx: sl(c.browDist, 14), dy: eyeDy});   // 眉毛壓在眼睛上面
-  const nid = 'nose_' + PARTS.nose.options[c.nose].id, n = IT[nid], nK = 1 + sl(c.mid, .15), nW = 1 + sl(c.noseWidth, .18);
-  const nTop = n.y + eyeDy * .6;
-  h.drawImage(IMG[nid], HD.cx - (HD.cx - n.x) * nW, nTop, n.w * nW, n.h * nK);
-  const mid = 'mouth_' + PARTS.mouth.options[c.mouth].id, m = IT[mid], mS = 1 + sl(c.mouthSize, .15);
-  const mouthDy = eyeDy * .6 + n.h * (nK - 1) + sl(c.lower, 10);
-  const mcx = m.x + m.w / 2, mcy = m.y + m.h / 2 + mouthDy;
-  h.drawImage(IMG[mid], mcx - m.w * mS / 2, mcy - m.h * mS / 2, m.w * mS, m.h * mS);
-  // 痣
-  const hw = (fm.hwEar || HD.hwEar);
-  const pos = {brow: [HD.cx - 118, 338 + eyeDy], tear: [HD.cx + 196, 462 + eyeDy], nose: [HD.cx + 16, nTop + n.h * nK * .72],
-               mouth: [HD.cx + 76, mcy + 16], chin: [HD.cx - 22, chinY - 46], lobe: [HD.cx - hw - 26, 498 + fy]};
+  drawPair(h, LY.brow.id, LY.brow);   // 眉毛壓在眼睛上面
+  const N = LY.nose, M = LY.mouth;
+  h.drawImage(IMG[N.id], N.x, N.y, N.w, N.h);
+  h.drawImage(IMG[M.id], M.x, M.y, M.w, M.h);
+  // 痣：跟著這張臉的五官和耳朵走
+  const eb = bbOf(earId);
+  const pos = {brow: [LY.eyeCx + 14, 362 + LY.eyeDy], tear: [2 * HD.cx - LY.eyeCx + 10, LY.eyeBot + 16], nose: [HD.cx + 16, N.top + (N.bot - N.top) * .72],
+               mouth: [HD.cx + M.half + 10, M.line + 14], chin: [HD.cx - 22, LY.chin - 46],
+               lobe: eb ? [eb[0] + 22 - earFit.dx, eb[3] - 18 + earFit.dy + fy] : [HD.cx - HD.hwEar - 26, 498 + fy]};
   h.fillStyle = '#4a2c2a';
-  for (const id of c.moles) { const p = pos[id]; h.beginPath(); h.arc(p[0], p[1], 4, 0, 7); h.fill(); }
+  for (const id of c.moles) { if (id === 'lobe') continue; const p = pos[id]; h.beginPath(); h.arc(p[0], p[1], 4, 0, 7); h.fill(); }
   h.restore();
   // 頭髮
   const hid = HAIRS[c.hair].id, bid = BANGS[c.bang || 0].id, hairKey = hid + '|' + bid + '|' + c.hairColor;
@@ -816,6 +865,15 @@ function renderHead(c) {
   const uh = usedH(c);
   if (hid !== 'none') h.drawImage(hairFC, 0, 0, HC_W, uh, 0, 0, HC_W, uh);   // 後髮在臉前面的部分
   h.drawImage(earC, 0, 0, HC_W, uh, 0, 0, HC_W, uh);                          // 耳朵
+  if (c.moles.includes('lobe')) {   // 耳垂痣：直接在畫好的左耳上找最下面那段，點在耳垂中間
+    if (cache.lobeKey !== cache.ear) {
+      const d = earC.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, Math.round(HD.cx) - 60, HC_H).data, W = Math.round(HD.cx) - 60;
+      let yb = -1; for (let y = HC_H - 1; y >= 0 && yb < 0; y--) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 200) { yb = y; break; }
+      const yr = yb - 16; let l = -1, r = -1; for (let x = 0; x < W; x++) if (d[(yr * W + x) * 4 + 3] > 200) { if (l < 0) l = x; r = x; }
+      cache.lobe = yb < 0 ? [pos.lobe[0], pos.lobe[1] + OY] : [(l + r) / 2, yr]; cache.lobeKey = cache.ear;
+    }
+    h.fillStyle = '#4a2c2a'; h.beginPath(); h.arc(cache.lobe[0], cache.lobe[1], 4, 0, 7); h.fill();
+  }   // 耳垂痣畫在耳朵上面
   if (bid !== 'none') h.drawImage(bangsC, 0, 0, HC_W, uh, 0, 0, HC_W, uh);   // 前髮
 }
 // 手的特寫跟著膚色換色，換過的存起來
@@ -880,8 +938,8 @@ function drawFigure(ctx, c, part) {
     ctx.drawImage(bodyC, 0, y0, BD.w, y1 - y0, AN.cx - AN.cx * xs, dy, BD.w * xs, (y1 - y0) * (below ? legK : 1) + .6);
   };
   const y0 = Math.min(IT.body_base.y, IT[bodyId(c)].y);
-  if (!male && shK === 0 && wK === 1) { strip(y0, Z.hip); strip(Z.hip, BD.h); }   // 沒變形就整塊畫，最快
-  else { let y = y0; for (; y + 6 <= Z.hip; y += 6) strip(y, y + 6); strip(y, Z.hip); for (y = Z.hip; y < 1400; y += 6) strip(y, Math.min(y + 6, 1400)); strip(1400, BD.h); }
+  {   // 男女身形不同，一律分條畫（結果會存在 figC，不會每一幀重算）
+ let y = y0; for (; y + 6 <= Z.hip; y += 6) strip(y, y + 6); strip(y, Z.hip); for (y = Z.hip; y < 1400; y += 6) strip(y, Math.min(y + 6, 1400)); strip(1400, BD.h); }
   }
   if (part !== 'body') ctx.drawImage(headC, 0, 0, HC_W, uh, hx, hy, HC_W * k, uh * k);
   ctx.restore();

@@ -350,17 +350,7 @@ def process_hair(base, base_alpha, hmask, chin):
         hal = hair_cut(a, al, shirt_full, face_full)
         gray = hair_gray(a, hal)
         ovp = np.vstack([np.ones((PAD, HS), np.float32), ov])
-        if not name.startswith('bangs_'):
-            # 被臉、脖子、身體擋住的頭髮補起來：同一列左右兩邊都有頭髮，中間被擋住的地方填成較深的髮色
-            hair = hal > .5
-            occl = (al > .5) & ~hair
-            L = np.maximum.accumulate(hair, axis=1); R = np.maximum.accumulate(hair[:, ::-1], axis=1)[:, ::-1]
-            fill = occl & L & R
-            fill = ndi.binary_opening(fill, iterations=2)
-            fill = ndi.binary_dilation(fill, iterations=2) & ~hair
-            tone = np.median(gray[hair][:, 0]) * .72 if hair.any() else 150
-            gray = np.where(fill[..., None], tone, gray)
-            hal_under = np.maximum(hal, ndi.gaussian_filter(fill.astype(np.float32), .8))
+        hal_under = hal   # 不再補被臉擋住的頭髮：補了會跟不同臉型的輪廓對不上
         outs = [(name, hal)] if name.startswith('bangs_') else [(name + '_over', hal * ovp), (name + '_under', hal_under)]
         for nm, m in outs:
             save_layer(nm, gray, m, 'head')
