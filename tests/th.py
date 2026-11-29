@@ -13,7 +13,7 @@ async def main():
         await pg.click('#startBtn'); await pg.wait_for_timeout(300)
         await pg.click('#tabs button[data-t=hand]'); await pg.wait_for_timeout(300)
         await pg.screenshot(path='shots/hand1.png')
-        await pg.evaluate("change(()=>{ch.skin=4})"); await pg.click('#panel button[data-i="1"]'); await pg.wait_for_timeout(400)
+        await pg.evaluate("change(()=>{ch.skin=3})"); await pg.click('#panel button[data-i="1"]'); await pg.wait_for_timeout(400)
         await pg.screenshot(path='shots/hand2.png')
         await pg.click('#zoomBtn'); await pg.wait_for_timeout(500); await pg.screenshot(path='shots/hand3.png')
         print(logs or 'ok'); await b.close()
