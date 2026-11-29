@@ -685,12 +685,22 @@ function jawOf(fid) {
   jaw[HC_W] = jaw[HC_W - 1];
   return jawCache[fid] = jaw;
 }
+// 每張臉自己的下巴（含下半臉滑桿）。臉短的頭往下放、臉長的往上放，讓下巴到衣領的脖子長度都一樣
+function faceChin(c) {
+  const fid = faceId(c), jaw = jawOf(fid), jm = Math.max(...jaw), lowK = 1 + sl(c.lower, .07);
+  return jm > STRETCH_Y ? STRETCH_Y + (jm - STRETCH_Y) * lowK : jm;
+}
+function headShift(c) {
+  const ref = c.gender === 1 && IT.face_oval_base_m && !IT.face_oval_base_m.ph ? 'face_oval_base_m' : 'face_oval_base';
+  if (!IMG[ref]) return 0;
+  return Math.max(...jawOf(ref)) - faceChin(c);
+}
 // 身體每一列的左右縮放（肩寬、胖瘦、男生肩膀），身體和脖子共用
 function xsOf(c, y) {
   const male = c.gender === 1 && !IMG.body_base_m, shK = [0, .08, -.06][c.shoulder], wK = 1 + sl(c.weight, .06);
   const r = sm(Z.neck + 10, Z.shoulder + 30, y), rs = 1 - sm(620, 1000, y);
   let v = wK * (1 + shK * rs);
-  if (male) v *= (1 + .1 * rs) * (1 - .05 * sm(700, 950, y) * (1 - sm(1150, 1350, y)));   // 男生：肩寬、腰臀直
+  if (male) v *= 1 - .03 * sm(700, 950, y) * (1 - sm(1150, 1350, y));   // 男生：肩膀跟臀部同寬（身體圖原本肩關節寬度就約等於臀寬），腰臀直
   else if (c.gender !== 1) {   // 女生：肩膀窄、腰收、臀部稍寬
     const up = 1 - sm(560, 900, y), waist = sm(720, 860, y) * (1 - sm(900, 1020, y)), hip = sm(960, 1060, y) * (1 - sm(1200, 1400, y));
     v *= (1 - .12 * up) * (1 - .06 * waist) * (1 + .04 * hip);
@@ -700,7 +710,7 @@ function xsOf(c, y) {
 // 脖子：用身體圖量到的衣領線和原本脖子寬度，在頭部座標裡畫一條向量脖子
 function drawNeck(s, c, fid, lowK) {
   const N = AN.neck; if (!N) return;
-  const k = AN.k, toY = yb => HD.top + (yb - AN.top) / k;
+  const k = AN.k, sh = headShift(c), toY = yb => HD.top + (yb - AN.top) / k - sh;   // 整顆頭會往下移 sh，脖子要反過來抵掉
   const toX = (xb, yb) => HD.cx + (AN.cx + (xb - AN.cx) * xsOf(c, yb) - AN.cx) / k;
   const jaw = jawOf(fid), dy = (HD.chin - STRETCH_Y) * (lowK - 1);
   const jy = x => { const j = jaw[Math.max(0, Math.min(HC_W, Math.round(x)))]; return j < 0 ? 2000 : (j > STRETCH_Y ? STRETCH_Y + (j - STRETCH_Y) * lowK : j); };
@@ -710,7 +720,7 @@ function drawNeck(s, c, fid, lowK) {
   const hw0 = N.w0, sTop = neckScale(fid, c.gender) * (c.gender === 1 ? 1.08 : .92);
   // 用這張臉自己的下巴位置（圓臉、男生臉的下巴不一定在基準位置）
   const jm = Math.max(...jaw), chinH = jm > STRETCH_Y ? STRETCH_Y + (jm - STRETCH_Y) * lowK : jm;
-  const chinB = AN.top + (chinH - HD.top) * k;
+  const chinB = AN.top + (chinH + sh - HD.top) * k;
   const yTop = chinB - 140 * k;   // 從下巴上面一段開始，上緣藏在臉後面
   // 兩邊是向內凹的雙曲線：頂點在下巴下面一點（最窄），越往下張得越開，最後接到衣領最高點
   // 脖子上段藏在臉後面：下巴往上 70～140 這段臉最窄的地方，脖子不能比它寬，不然會從下顎旁邊露出來
@@ -767,6 +777,7 @@ function faceRow(fid, y) {
 // 三庭五眼：五官的位置和大小跟著這張臉算
 //   五眼：眼睛那一列的臉寬分五等份，一隻眼一份，兩眼中間也空一份
 //   三庭：眉毛到鼻底 = 鼻底到下巴；嘴巴在鼻底到下巴的上三分之一
+const FEAT_K = 1.15;   // 五官整組放大的倍數
 function layoutFace(c, fid) {
   const lowK = 1 + sl(c.lower, .07), fy = sl(c.featY, 14), eyeDy = sl(c.upper, 22) + fy, L = {fy, eyeDy};
   const eid = 'eyes_' + PARTS.eyes.options[c.eyes].id, eit = IT[eid], eb = bbOf(eid, true);
@@ -797,7 +808,19 @@ function layoutFace(c, fid) {
   const ML = L.nose.bot + (chin - L.nose.bot) / 3 + sl(c.lower, 10);
   const mcx = m.x + m.w / 2;
   L.mouth = {id: mid, x: mcx - m.w * mS / 2, y: ML - (line - m.y) * mS, w: m.w * mS, h: m.h * mS, line: ML, half: (mb[2] - mb[0]) / 2 * mS};
-  L.chin = chin; L.earTarget = (L.nose.top + L.nose.bot) / 2 - fy;
+  L.chin = chin;
+  // 五官整組等比例放大，不然臉看起來很大：以兩眼中間和嘴巴的中點為中心
+  const F = FEAT_K, px = HD.cx, py = (eyeMid + ML) / 2, Y = y => py + (y - py) * F;
+  L.eye.scale *= F; L.eye.dx = hcE + (ec - hcE) * L.eye.scale - (px - (px - eyeCx) * F);
+  L.eye.dy = eyeDy + (Y(eyeMid) - eyeMid);
+  L.brow.scale *= F; L.brow.dx = hcB + (bc - hcB) * L.brow.scale - (px - (px - eyeCx) * F) + sl(c.browDist, 14);
+  L.brow.dy = eyeDy + (Y(browY) - browY);
+  L.eyeCx = px - (px - eyeCx) * F; L.eyeBot = Y(L.eyeBot);
+  const sc = o => { o.x = px - (px - o.x) * F; o.y = Y(o.y); o.w *= F; o.h *= F; };
+  sc(L.nose); L.nose.top = Y(L.nose.top); L.nose.bot = Y(L.nose.bot);
+  sc(L.mouth); L.mouth.line = Y(L.mouth.line); L.mouth.half *= F;
+  L.brow.sy = F;
+  L.earTarget = (L.nose.top + L.nose.bot) / 2 - fy;
   return L;
 }
 function renderHead(c) {
@@ -924,13 +947,13 @@ function drawFigure(ctx, c, part) {
   const lift = (Z.ground - Z.hip) * (legK - 1), k = AN.k;
   ctx.save();
   ctx.translate(AN.cx, Z.ground); ctx.scale(hK, hK); ctx.translate(-AN.cx, -Z.ground - lift);
-  const hx = AN.cx - HD.cx * k, hy = AN.top - (HD.top + OY) * k, uh = usedH(c);
+  const hs = headShift(c) * k, hx = AN.cx - HD.cx * k, hy = AN.top - (HD.top + OY) * k + hs, uh = usedH(c);
   if (part !== 'head') {
   if (HAIRS[c.hair].id !== 'none') {
     ctx.drawImage(backC, 0, 0, HC_W, uh, hx, hy, HC_W * k, uh * k);
     const hb = 'hairbody_' + HAIRS[c.hair].id;   // 長髮超出頭部特寫的那段（全身圖切出來的）
-    if (IMG[hb]) { const it = IT[hb], cut = AN.top + (HD.size - HD.top - 40) * k;
-      ctx.save(); ctx.beginPath(); ctx.rect(0, cut, BD.w, BD.h); ctx.clip(); ctx.drawImage(tintedBody(hb, HAIR_COLORS[c.hairColor]), it.x, it.y, it.w, it.h); ctx.restore(); }
+    if (IMG[hb]) { const it = IT[hb], cut = AN.top + (HD.size - HD.top - 40) * k + hs;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, cut, BD.w, BD.h); ctx.clip(); ctx.drawImage(tintedBody(hb, HAIR_COLORS[c.hairColor]), it.x, it.y + hs, it.w, it.h); ctx.restore(); }
   }
   const xsAt = y => xsOf(c, y);
   const strip = (y0, y1) => {
@@ -948,7 +971,7 @@ function drawFigure(ctx, c, part) {
 const FIG_M = 120, figC = mk(BD.w, BD.h + FIG_M);
 function drawCached(ctx, c) {
   prepare(c);
-  const key = [c.gender, c.shoulder, c.weight, c.legs, c.height, c.skin, c.top, c.bottom, c.hair, c.bang, c.hairColor].join('|');
+  const key = [c.gender, c.shoulder, c.weight, c.legs, c.height, c.skin, c.top, c.bottom, c.hair, c.bang, c.hairColor, c.face, c.lower].join('|');
   if (cache.fig !== key) {
     const x = figC.getContext('2d');
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, figC.width, figC.height);
@@ -961,7 +984,7 @@ function drawCached(ctx, c) {
 const CAM = {full: [150, 70, 930, 1900], head: [AN.cx - 205, AN.top - 70, AN.cx + 205, AN.chin + 95]};
 function camFor(view, c) {
   const r = CAM[view === 'hand' ? 'full' : view].slice();
-  if (view === 'head') { const hK = hKof(c), lift = (Z.ground - Z.hip) * sl(c.legs, .06);
+  if (view === 'head') { const hK = hKof(c), lift = (Z.ground - Z.hip) * sl(c.legs, .06), hs = headShift(c) * AN.k; r[1] += hs; r[3] += hs;
     const f = y => Z.ground + (y - lift - Z.ground) * hK; r[1] = f(r[1]); r[3] = f(r[3]); }
   return r;
 }
