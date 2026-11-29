@@ -568,7 +568,25 @@ def prep_body(path, head_geo):
     pale = ((skin_zone & (rb >= 5)) | neck) & (lum(base) > 200) & (rb < 45) & (alpha > 0.3)
     base = np.where(pale[..., None], np.array(SKIN) * np.clip(g / np.mean(SKIN), .9, 1.03), base)
     k = (chin - top) / (head_geo['chin'] - head_geo['top'])
-    return base, alpha, dict(k=round(float(k), 5), cx=round(float(cx), 1), top=top, chin=chin), full_base, full_alpha
+    # 脖子改由遊戲自己畫：量出領口線和原本脖子的左右邊，然後把領口以上的脖子擦掉
+    W = int(BW * .17)
+    collar = {}
+    for x in range(int(cx) - W, int(cx) + W + 1):
+        col = np.where(cloth[chin + 5:int(BH * .32), x] & (alpha[chin + 5:int(BH * .32), x] > .5))[0]
+        if len(col):
+            collar[x] = chin + 5 + int(col[0])
+    nk = lab == lab[chin + 25, int(cx)]
+    edges = []
+    for y in range(chin + 5, collar.get(int(cx), chin + 60)):
+        xx = np.where(nk[y] & (np.abs(np.arange(BW) - cx) < W))[0]
+        if len(xx):
+            edges.append([y, int(xx.min()), int(xx.max())])
+    w0 = float(np.median([(r - l) / 2 for _, l, r in edges[:25]])) if edges else 30.0
+    yf = next((y for y, l, r in edges if (r - l) / 2 > w0 + 6), edges[-1][0] if edges else chin + 40)
+    for x, cy in collar.items():
+        alpha[y_up:cy - 4, x] = 0
+    neck_meta = dict(collar=[[x, collar[x]] for x in sorted(collar)][::2], edges=edges[::2], yf=int(yf), w0=round(w0, 1))
+    return base, alpha, dict(k=round(float(k), 5), cx=round(float(cx), 1), top=top, chin=chin, neck=neck_meta), full_base, full_alpha
 
 
 def process_body(head_geo):
