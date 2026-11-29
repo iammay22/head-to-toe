@@ -462,7 +462,7 @@ const TABS = [
 
 /* ================= 判定（只讀上面的表，不含隨機） ================= */
 function defaultChar() {
-  const c = {gender: 0, moles: [], skin: 0, hair: 2, bang: 1, hairColor: 1, top: 0, bottom: 0};
+  const c = {gender: 0, moles: [], skin: 0, hair: 2, bang: 0, hairColor: 1, top: 0, bottom: 0};
   for (const k in PARTS) c[k] = 0;
   for (const s of SLIDERS) c[s.id] = 50;
   return c;
@@ -582,7 +582,9 @@ function faceId(c) {
   // 下巴停用中，所以只看臉型；男生有自己的臉型圖就用男生的
   const f = PARTS.face.options[c.face].id, id = 'face_' + f + '_base', m = c.gender === 1 ? '_m' : '';
   // 優先用正式圖：這個下巴還沒有正式圖時，先用同臉型的正式臉，不退回佔位圖
-  for (const k of [id + m, id, 'face_oval_base' + m, 'face_oval_base']) if (IT[k] && !IT[k].ph) return k;
+  for (const k of [id + m, id]) if (IT[k] && !IT[k].ph) return k;
+  if (IT[id]) return id;   // 這個臉型沒有正式圖，就用這個臉型的佔位圖（舊畫風大多是這樣）
+  for (const k of ['face_oval_base' + m, 'face_oval_base']) if (IT[k] && !IT[k].ph) return k;
   return id;
 }
 function recolorSkin(d, target, lo = 95, span = 55, loose = false) {

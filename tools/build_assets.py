@@ -20,7 +20,9 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW, OUT = os.path.join(ROOT, 'raw'), os.path.join(ROOT, 'assets')
+# 用哪一套原圖：repo 根目錄的 ART_SET 檔寫資料夾名（例如 raw_old），沒有這個檔就用 raw
+_art = open(os.path.join(ROOT, 'ART_SET')).read().strip() if os.path.exists(os.path.join(ROOT, 'ART_SET')) else 'raw'
+RAW, OUT = os.path.join(ROOT, _art), os.path.join(ROOT, 'assets')
 HS = 1024                 # 頭部空間邊長
 BW, BH = 1078, 1932       # 身體空間
 SKIN = (246, 204, 180)    # 標準膚色（會用 base 實測值覆蓋）

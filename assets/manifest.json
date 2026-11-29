@@ -1,29 +1,29 @@
 {
  "meta": {
   "skin": [
-   253.0,
-   215.0,
-   192.0
+   247.0,
+   205.0,
+   181.0
   ],
   "head": {
    "size": 1024,
-   "top": 47,
-   "chin": 730,
-   "cx": 512.0,
-   "hwEar": 241,
-   "eyeY": 404.6
+   "top": 49,
+   "chin": 774,
+   "cx": 511.5,
+   "hwEar": 267,
+   "eyeY": 411.0
   },
   "body": {
    "w": 1078,
    "h": 1932,
    "anchor": {
-    "k": 0.39239,
+    "k": 0.36,
     "cx": 538.5,
-    "top": 147,
-    "chin": 415
+    "top": 146,
+    "chin": 407
    },
    "zones": {
-    "neck": 415,
+    "neck": 407,
     "shoulder": 454,
     "hip": 1052,
     "ankle": 1688,
@@ -33,876 +33,651 @@
   },
   "faces": {
    "face_oval_base": {
-    "chinY": 730,
-    "hwEar": 241
+    "chinY": 774,
+    "hwEar": 267
    },
    "face_oval_round": {
-    "chinY": 730,
-    "hwEar": 241
+    "chinY": 774,
+    "hwEar": 267
    },
    "face_oval_pointed": {
-    "chinY": 730,
-    "hwEar": 241
+    "chinY": 774,
+    "hwEar": 267
    },
    "face_oval_protrude": {
-    "chinY": 764,
-    "hwEar": 243
+    "chinY": 810,
+    "hwEar": 269
    },
    "face_square_base": {
-    "chinY": 730,
-    "hwEar": 246
+    "chinY": 774,
+    "hwEar": 271
    },
    "face_square_round": {
-    "chinY": 730,
-    "hwEar": 246
+    "chinY": 774,
+    "hwEar": 271
    },
    "face_square_pointed": {
-    "chinY": 730,
-    "hwEar": 246
+    "chinY": 774,
+    "hwEar": 271
    },
    "face_square_protrude": {
-    "chinY": 764,
-    "hwEar": 246
+    "chinY": 810,
+    "hwEar": 271
    },
    "face_long_base": {
-    "chinY": 777,
-    "hwEar": 220
+    "chinY": 824,
+    "hwEar": 243
    },
    "face_long_round": {
-    "chinY": 777,
-    "hwEar": 220
+    "chinY": 824,
+    "hwEar": 243
    },
    "face_long_pointed": {
-    "chinY": 777,
-    "hwEar": 220
+    "chinY": 824,
+    "hwEar": 243
    },
    "face_long_protrude": {
-    "chinY": 811,
-    "hwEar": 221
+    "chinY": 860,
+    "hwEar": 243
    },
    "face_round_base": {
-    "chinY": 703,
-    "hwEar": 251
+    "chinY": 745,
+    "hwEar": 277
    },
    "face_round_round": {
-    "chinY": 703,
-    "hwEar": 251
+    "chinY": 745,
+    "hwEar": 277
    },
    "face_round_pointed": {
-    "chinY": 703,
-    "hwEar": 251
+    "chinY": 745,
+    "hwEar": 277
    },
    "face_round_protrude": {
-    "chinY": 737,
-    "hwEar": 252
+    "chinY": 781,
+    "hwEar": 277
    },
    "face_fire_base": {
-    "chinY": 730,
-    "hwEar": 248
+    "chinY": 774,
+    "hwEar": 275
    },
    "face_fire_round": {
-    "chinY": 730,
-    "hwEar": 248
+    "chinY": 774,
+    "hwEar": 275
    },
    "face_fire_pointed": {
-    "chinY": 730,
-    "hwEar": 248
+    "chinY": 774,
+    "hwEar": 275
    },
    "face_fire_protrude": {
-    "chinY": 764,
-    "hwEar": 251
+    "chinY": 810,
+    "hwEar": 277
    },
    "face_earth_base": {
-    "chinY": 730,
-    "hwEar": 253
+    "chinY": 774,
+    "hwEar": 280
    },
    "face_earth_round": {
-    "chinY": 730,
-    "hwEar": 253
+    "chinY": 774,
+    "hwEar": 280
    },
    "face_earth_pointed": {
-    "chinY": 730,
-    "hwEar": 253
+    "chinY": 774,
+    "hwEar": 280
    },
    "face_earth_protrude": {
-    "chinY": 764,
-    "hwEar": 253
+    "chinY": 810,
+    "hwEar": 280
    }
   }
  },
  "items": {
   "face_oval_base": {
    "s": "head",
-   "x": 267,
-   "y": 49,
-   "w": 491,
-   "h": 690,
+   "x": 243,
+   "y": 46,
+   "w": 538,
+   "h": 734,
    "ph": false,
-   "chinY": 730
+   "chinY": 774
   },
   "neck_f": {
    "s": "head",
-   "x": 237,
+   "x": 279,
    "y": 479,
-   "w": 550,
-   "h": 530,
-   "ph": false
-  },
-  "face_oval_base_m": {
-   "s": "head",
-   "x": 270,
-   "y": 37,
-   "w": 485,
-   "h": 712,
-   "ph": false,
-   "chinY": 740
-  },
-  "neck_m": {
-   "s": "head",
-   "x": 251,
-   "y": 479,
-   "w": 522,
-   "h": 425,
-   "ph": false
-  },
-  "brows_crescent": {
-   "s": "head",
-   "x": 310,
-   "y": 294,
-   "w": 405,
-   "h": 70,
-   "ph": false
-  },
-  "brows_droop": {
-   "s": "head",
-   "x": 316,
-   "y": 285,
-   "w": 392,
-   "h": 68,
+   "w": 467,
+   "h": 524,
    "ph": false
   },
   "brows_flat": {
    "s": "head",
-   "x": 319,
-   "y": 340,
-   "w": 387,
-   "h": 22,
-   "ph": false
-  },
-  "brows_sparse": {
-   "s": "head",
-   "x": 319,
-   "y": 328,
-   "w": 386,
-   "h": 23,
+   "x": 293,
+   "y": 330,
+   "w": 439,
+   "h": 33,
    "ph": false
   },
   "brows_sword": {
    "s": "head",
-   "x": 317,
-   "y": 326,
-   "w": 390,
-   "h": 90,
-   "ph": false
-  },
-  "brows_thick": {
-   "s": "head",
-   "x": 279,
-   "y": 238,
-   "w": 466,
-   "h": 428,
-   "ph": false
-  },
-  "brows_willow": {
-   "s": "head",
-   "x": 310,
-   "y": 320,
-   "w": 404,
-   "h": 31,
-   "ph": false
-  },
-  "chinmark_cleft": {
-   "s": "head",
-   "x": 361,
-   "y": -127,
-   "w": 302,
-   "h": 117,
-   "ph": false,
-   "rel": "chin"
-  },
-  "chinmark_double": {
-   "s": "head",
-   "x": 361,
-   "y": -127,
-   "w": 302,
-   "h": 117,
-   "ph": false,
-   "rel": "chin"
-  },
-  "ears_flat": {
-   "s": "head",
-   "x": 255,
-   "y": 386,
-   "w": 514,
-   "h": 137,
-   "ph": false
-  },
-  "ears_fortune": {
-   "s": "head",
-   "x": 192,
-   "y": 347,
-   "w": 642,
-   "h": 428,
-   "ph": false
-  },
-  "ears_high": {
-   "s": "head",
-   "x": 239,
-   "y": 369,
-   "w": 547,
-   "h": 159,
-   "ph": false
-  },
-  "ears_protruding": {
-   "s": "head",
-   "x": 209,
-   "y": 367,
-   "w": 608,
-   "h": 193,
-   "ph": false
-  },
-  "ears_small": {
-   "s": "head",
-   "x": 237,
-   "y": 370,
-   "w": 551,
-   "h": 161,
-   "ph": false
-  },
-  "eyes_apricot": {
-   "s": "head",
-   "x": 305,
-   "y": 357,
-   "w": 414,
-   "h": 108,
-   "ph": false
-  },
-  "eyes_droopy": {
-   "s": "head",
-   "x": 307,
-   "y": 350,
-   "w": 410,
-   "h": 100,
-   "ph": false
-  },
-  "eyes_narrow": {
-   "s": "head",
-   "x": 305,
-   "y": 364,
-   "w": 414,
-   "h": 63,
+   "x": 284,
+   "y": 311,
+   "w": 457,
+   "h": 114,
    "ph": false
   },
   "eyes_peach": {
    "s": "head",
-   "x": 308,
-   "y": 357,
-   "w": 414,
-   "h": 97,
+   "x": 298,
+   "y": 370,
+   "w": 428,
+   "h": 76,
    "ph": false
   },
   "eyes_phoenix": {
    "s": "head",
-   "x": 300,
-   "y": 369,
-   "w": 424,
+   "x": 281,
+   "y": 375,
+   "w": 463,
    "h": 78,
    "ph": false
   },
-  "eyes_sanpaku": {
-   "s": "head",
-   "x": 313,
-   "y": 357,
-   "w": 398,
-   "h": 99,
-   "ph": false
-  },
-  "eyes_upturned": {
-   "s": "head",
-   "x": 296,
-   "y": 362,
-   "w": 432,
-   "h": 88,
-   "ph": false
-  },
-  "face_earth_base": {
-   "s": "head",
-   "x": 265,
-   "y": 50,
-   "w": 495,
-   "h": 715,
-   "ph": false,
-   "chinY": 756
-  },
-  "face_earth_base_m": {
-   "s": "head",
-   "x": 239,
-   "y": 37,
-   "w": 547,
-   "h": 734,
-   "ph": false,
-   "chinY": 762
-  },
-  "face_fire_base_m": {
-   "s": "head",
-   "x": 259,
-   "y": 37,
-   "w": 508,
-   "h": 712,
-   "ph": false,
-   "chinY": 740
-  },
-  "face_long_base": {
-   "s": "head",
-   "x": 282,
-   "y": 49,
-   "w": 460,
-   "h": 695,
-   "ph": false,
-   "chinY": 735
-  },
-  "face_long_base_m": {
-   "s": "head",
-   "x": 279,
-   "y": 37,
-   "w": 468,
-   "h": 712,
-   "ph": false,
-   "chinY": 740
-  },
   "face_oval_pointed": {
    "s": "head",
-   "x": 266,
-   "y": 50,
-   "w": 495,
-   "h": 713,
+   "x": 244,
+   "y": 47,
+   "w": 537,
+   "h": 748,
    "ph": false,
-   "chinY": 754
+   "chinY": 788
   },
-  "face_oval_protrude": {
+  "face_oval_round": {
    "s": "head",
-   "x": 267,
-   "y": 50,
-   "w": 491,
-   "h": 730,
+   "x": 244,
+   "y": 47,
+   "w": 537,
+   "h": 747,
    "ph": false,
-   "chinY": 771
-  },
-  "face_round_base": {
-   "s": "head",
-   "x": 266,
-   "y": 49,
-   "w": 492,
-   "h": 691,
-   "ph": false,
-   "chinY": 731
-  },
-  "face_round_base_m": {
-   "s": "head",
-   "x": 239,
-   "y": 37,
-   "w": 547,
-   "h": 749,
-   "ph": false,
-   "chinY": 777
+   "chinY": 787
   },
   "face_square_base": {
    "s": "head",
-   "x": 274,
-   "y": 51,
-   "w": 476,
-   "h": 685,
+   "x": 243,
+   "y": 46,
+   "w": 538,
+   "h": 734,
    "ph": false,
-   "chinY": 727
+   "chinY": 774
   },
-  "face_square_base_m": {
-   "s": "head",
-   "x": 270,
-   "y": 36,
-   "w": 486,
-   "h": 722,
-   "ph": false,
-   "chinY": 749
-  },
-  "mouth_bow": {
-   "s": "head",
-   "x": 435,
-   "y": 572,
-   "w": 156,
-   "h": 79,
+  "body_base": {
+   "s": "body",
+   "x": 268,
+   "y": 289,
+   "w": 542,
+   "h": 1564,
    "ph": false
   },
-  "mouth_cherry": {
+  "face_oval_protrude": {
    "s": "head",
-   "x": 477,
-   "y": 578,
-   "w": 74,
-   "h": 70,
-   "ph": false
+   "x": 239,
+   "y": 46,
+   "w": 545,
+   "h": 766,
+   "ph": true,
+   "chinY": 810
   },
-  "mouth_full": {
+  "face_square_round": {
    "s": "head",
-   "x": 420,
-   "y": 550,
-   "w": 183,
-   "h": 102,
-   "ph": false
+   "x": 238,
+   "y": 46,
+   "w": 547,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
   },
-  "mouth_smile": {
+  "face_square_pointed": {
    "s": "head",
-   "x": 425,
-   "y": 574,
-   "w": 175,
-   "h": 63,
-   "ph": false
+   "x": 238,
+   "y": 46,
+   "w": 547,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
   },
-  "mouth_thin": {
+  "face_square_protrude": {
    "s": "head",
-   "x": 377,
-   "y": 589,
-   "w": 204,
-   "h": 68,
-   "ph": false
+   "x": 238,
+   "y": 46,
+   "w": 547,
+   "h": 766,
+   "ph": true,
+   "chinY": 810
   },
-  "mouth_wide": {
+  "face_long_base": {
    "s": "head",
-   "x": 389,
-   "y": 562,
-   "w": 244,
-   "h": 79,
-   "ph": false
+   "x": 266,
+   "y": 46,
+   "w": 492,
+   "h": 780,
+   "ph": true,
+   "chinY": 824
   },
-  "nose_button": {
+  "face_long_round": {
    "s": "head",
-   "x": 484,
-   "y": 499,
-   "w": 54,
-   "h": 57,
-   "ph": false
+   "x": 266,
+   "y": 46,
+   "w": 492,
+   "h": 780,
+   "ph": true,
+   "chinY": 824
+  },
+  "face_long_pointed": {
+   "s": "head",
+   "x": 266,
+   "y": 46,
+   "w": 492,
+   "h": 780,
+   "ph": true,
+   "chinY": 824
+  },
+  "face_long_protrude": {
+   "s": "head",
+   "x": 266,
+   "y": 46,
+   "w": 492,
+   "h": 816,
+   "ph": true,
+   "chinY": 860
+  },
+  "face_round_base": {
+   "s": "head",
+   "x": 232,
+   "y": 46,
+   "w": 558,
+   "h": 701,
+   "ph": true,
+   "chinY": 745
+  },
+  "face_round_round": {
+   "s": "head",
+   "x": 232,
+   "y": 46,
+   "w": 558,
+   "h": 701,
+   "ph": true,
+   "chinY": 745
+  },
+  "face_round_pointed": {
+   "s": "head",
+   "x": 232,
+   "y": 46,
+   "w": 558,
+   "h": 701,
+   "ph": true,
+   "chinY": 745
+  },
+  "face_round_protrude": {
+   "s": "head",
+   "x": 232,
+   "y": 46,
+   "w": 558,
+   "h": 737,
+   "ph": true,
+   "chinY": 781
+  },
+  "face_fire_base": {
+   "s": "head",
+   "x": 231,
+   "y": 46,
+   "w": 561,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
+  },
+  "face_fire_round": {
+   "s": "head",
+   "x": 231,
+   "y": 46,
+   "w": 561,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
+  },
+  "face_fire_pointed": {
+   "s": "head",
+   "x": 231,
+   "y": 46,
+   "w": 561,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
+  },
+  "face_fire_protrude": {
+   "s": "head",
+   "x": 231,
+   "y": 46,
+   "w": 561,
+   "h": 766,
+   "ph": true,
+   "chinY": 810
+  },
+  "face_earth_base": {
+   "s": "head",
+   "x": 229,
+   "y": 46,
+   "w": 566,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
+  },
+  "face_earth_round": {
+   "s": "head",
+   "x": 229,
+   "y": 46,
+   "w": 566,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
+  },
+  "face_earth_pointed": {
+   "s": "head",
+   "x": 229,
+   "y": 46,
+   "w": 566,
+   "h": 730,
+   "ph": true,
+   "chinY": 774
+  },
+  "face_earth_protrude": {
+   "s": "head",
+   "x": 229,
+   "y": 46,
+   "w": 566,
+   "h": 766,
+   "ph": true,
+   "chinY": 810
+  },
+  "eyes_apricot": {
+   "s": "head",
+   "x": 282,
+   "y": 338,
+   "w": 460,
+   "h": 145,
+   "ph": true
+  },
+  "eyes_narrow": {
+   "s": "head",
+   "x": 282,
+   "y": 338,
+   "w": 460,
+   "h": 145,
+   "ph": true
+  },
+  "eyes_sanpaku": {
+   "s": "head",
+   "x": 282,
+   "y": 338,
+   "w": 460,
+   "h": 145,
+   "ph": true
+  },
+  "eyes_droopy": {
+   "s": "head",
+   "x": 282,
+   "y": 338,
+   "w": 460,
+   "h": 145,
+   "ph": true
+  },
+  "eyes_upturned": {
+   "s": "head",
+   "x": 282,
+   "y": 338,
+   "w": 460,
+   "h": 145,
+   "ph": true
+  },
+  "brows_willow": {
+   "s": "head",
+   "x": 272,
+   "y": 289,
+   "w": 480,
+   "h": 108,
+   "ph": true
+  },
+  "brows_crescent": {
+   "s": "head",
+   "x": 272,
+   "y": 289,
+   "w": 480,
+   "h": 108,
+   "ph": true
+  },
+  "brows_droop": {
+   "s": "head",
+   "x": 272,
+   "y": 289,
+   "w": 480,
+   "h": 108,
+   "ph": true
+  },
+  "brows_thick": {
+   "s": "head",
+   "x": 272,
+   "y": 289,
+   "w": 480,
+   "h": 108,
+   "ph": true
+  },
+  "brows_sparse": {
+   "s": "head",
+   "x": 272,
+   "y": 289,
+   "w": 480,
+   "h": 108,
+   "ph": true
   },
   "nose_gall": {
    "s": "head",
-   "x": 465,
-   "y": 354,
-   "w": 100,
-   "h": 207,
-   "ph": false
+   "x": 442,
+   "y": 419,
+   "w": 140,
+   "h": 178,
+   "ph": true
   },
   "nose_garlic": {
    "s": "head",
-   "x": 441,
-   "y": 360,
-   "w": 148,
-   "h": 206,
-   "ph": false
+   "x": 442,
+   "y": 419,
+   "w": 140,
+   "h": 178,
+   "ph": true
   },
   "nose_hook": {
    "s": "head",
-   "x": 463,
-   "y": 382,
-   "w": 100,
-   "h": 202,
-   "ph": false
+   "x": 442,
+   "y": 419,
+   "w": 140,
+   "h": 178,
+   "ph": true
   },
   "nose_straight": {
    "s": "head",
-   "x": 474,
-   "y": 350,
-   "w": 163,
-   "h": 260,
-   "ph": false
+   "x": 442,
+   "y": 419,
+   "w": 140,
+   "h": 178,
+   "ph": true
+  },
+  "nose_button": {
+   "s": "head",
+   "x": 442,
+   "y": 419,
+   "w": 140,
+   "h": 178,
+   "ph": true
   },
   "nose_upturned": {
    "s": "head",
-   "x": 465,
-   "y": 350,
-   "w": 94,
-   "h": 193,
-   "ph": false
+   "x": 442,
+   "y": 419,
+   "w": 140,
+   "h": 178,
+   "ph": true
+  },
+  "mouth_smile": {
+   "s": "head",
+   "x": 412,
+   "y": 596,
+   "w": 200,
+   "h": 102,
+   "ph": true
+  },
+  "mouth_full": {
+   "s": "head",
+   "x": 412,
+   "y": 596,
+   "w": 200,
+   "h": 102,
+   "ph": true
+  },
+  "mouth_thin": {
+   "s": "head",
+   "x": 412,
+   "y": 596,
+   "w": 200,
+   "h": 102,
+   "ph": true
+  },
+  "mouth_wide": {
+   "s": "head",
+   "x": 412,
+   "y": 596,
+   "w": 200,
+   "h": 102,
+   "ph": true
+  },
+  "mouth_cherry": {
+   "s": "head",
+   "x": 412,
+   "y": 596,
+   "w": 200,
+   "h": 102,
+   "ph": true
+  },
+  "mouth_bow": {
+   "s": "head",
+   "x": 412,
+   "y": 596,
+   "w": 200,
+   "h": 102,
+   "ph": true
+  },
+  "chinmark_double": {
+   "s": "head",
+   "x": 402,
+   "y": -70,
+   "w": 220,
+   "h": 60,
+   "ph": true,
+   "rel": "chin"
+  },
+  "chinmark_cleft": {
+   "s": "head",
+   "x": 496,
+   "y": -62,
+   "w": 30,
+   "h": 50,
+   "ph": true,
+   "rel": "chin"
+  },
+  "ears_fortune": {
+   "s": "head",
+   "x": 134,
+   "y": 284,
+   "w": 754,
+   "h": 323,
+   "ph": true,
+   "behind": true
+  },
+  "ears_protruding": {
+   "s": "head",
+   "x": 134,
+   "y": 284,
+   "w": 754,
+   "h": 323,
+   "ph": true,
+   "behind": true
+  },
+  "ears_flat": {
+   "s": "head",
+   "x": 134,
+   "y": 284,
+   "w": 754,
+   "h": 323,
+   "ph": true,
+   "behind": true
+  },
+  "ears_high": {
+   "s": "head",
+   "x": 134,
+   "y": 284,
+   "w": 754,
+   "h": 323,
+   "ph": true,
+   "behind": true
+  },
+  "ears_small": {
+   "s": "head",
+   "x": 134,
+   "y": 284,
+   "w": 754,
+   "h": 323,
+   "ph": true,
+   "behind": true
+  },
+  "bangs_straight": {
+   "s": "head",
+   "x": 212,
+   "y": 9,
+   "w": 600,
+   "h": 420,
+   "ph": true
   },
   "bangs_airy": {
    "s": "head",
-   "x": 243,
-   "y": 18,
-   "w": 539,
-   "h": 429,
-   "ph": false
+   "x": 212,
+   "y": 9,
+   "w": 600,
+   "h": 420,
+   "ph": true
+  },
+  "bangs_side": {
+   "s": "head",
+   "x": 212,
+   "y": 9,
+   "w": 600,
+   "h": 420,
+   "ph": true
   },
   "bangs_center": {
    "s": "head",
-   "x": 203,
-   "y": 18,
-   "w": 616,
-   "h": 465,
-   "ph": false
+   "x": 212,
+   "y": 9,
+   "w": 600,
+   "h": 420,
+   "ph": true
   },
   "bangs_curtain": {
    "s": "head",
    "x": 212,
-   "y": 18,
-   "w": 601,
-   "h": 706,
-   "ph": false
-  },
-  "bangs_side": {
-   "s": "head",
-   "x": 231,
-   "y": 18,
-   "w": 551,
-   "h": 444,
-   "ph": false
-  },
-  "bangs_straight": {
-   "s": "head",
-   "x": 243,
-   "y": 18,
-   "w": 538,
-   "h": 443,
-   "ph": false
-  },
-  "hairback_bob_over": {
-   "s": "head",
-   "x": 204,
-   "y": 20,
-   "w": 616,
-   "h": 679,
-   "ph": false
-  },
-  "hairback_bob_under": {
-   "s": "head",
-   "x": 192,
-   "y": 20,
-   "w": 640,
-   "h": 725,
-   "ph": false
-  },
-  "hairback_bun_over": {
-   "s": "head",
-   "x": 262,
-   "y": -97,
-   "w": 503,
-   "h": 516,
-   "ph": false
-  },
-  "hairback_bun_under": {
-   "s": "head",
-   "x": 262,
-   "y": -97,
-   "w": 503,
-   "h": 517,
-   "ph": false
-  },
-  "hairback_buzz_over": {
-   "s": "head",
-   "x": 249,
-   "y": 16,
-   "w": 525,
-   "h": 417,
-   "ph": false
-  },
-  "hairback_buzz_under": {
-   "s": "head",
-   "x": 249,
-   "y": 16,
-   "w": 525,
-   "h": 419,
-   "ph": false
-  },
-  "hairback_long_over": {
-   "s": "head",
-   "x": 216,
-   "y": 15,
-   "w": 592,
-   "h": 684,
-   "ph": false
-  },
-  "hairback_long_under": {
-   "s": "head",
-   "x": 70,
-   "y": 15,
-   "w": 885,
-   "h": 879,
-   "ph": false
-  },
-  "hairback_medium_over": {
-   "s": "head",
-   "x": 229,
-   "y": 15,
-   "w": 566,
-   "h": 684,
-   "ph": false
-  },
-  "hairback_medium_under": {
-   "s": "head",
-   "x": 222,
-   "y": 15,
-   "w": 580,
-   "h": 803,
-   "ph": false
-  },
-  "hairback_ponytail_over": {
-   "s": "head",
-   "x": 259,
-   "y": -46,
-   "w": 561,
-   "h": 745,
-   "ph": false
-  },
-  "hairback_ponytail_under": {
-   "s": "head",
-   "x": 259,
-   "y": -46,
-   "w": 725,
-   "h": 929,
-   "ph": false
-  },
-  "hairback_short_over": {
-   "s": "head",
-   "x": 245,
-   "y": 17,
-   "w": 531,
-   "h": 416,
-   "ph": false
-  },
-  "hairback_short_under": {
-   "s": "head",
-   "x": 245,
-   "y": 17,
-   "w": 531,
-   "h": 416,
-   "ph": false
-  },
-  "hairback_twintail_over": {
-   "s": "head",
-   "x": 204,
-   "y": 30,
-   "w": 617,
-   "h": 614,
-   "ph": false
-  },
-  "hairback_twintail_under": {
-   "s": "head",
-   "x": 105,
-   "y": 30,
-   "w": 825,
-   "h": 850,
-   "ph": false
-  },
-  "body_base": {
-   "s": "body",
-   "x": 269,
-   "y": 294,
-   "w": 541,
-   "h": 1581,
-   "ph": false
-  },
-  "body_base_m": {
-   "s": "body",
-   "x": 269,
-   "y": 291,
-   "w": 542,
-   "h": 1588,
-   "ph": false
-  },
-  "hand_slender": {
-   "s": "ui",
-   "x": 0,
-   "y": 0,
-   "w": 242,
-   "h": 448,
-   "ph": false
-  },
-  "hand_small": {
-   "s": "ui",
-   "x": 0,
-   "y": 0,
-   "w": 288,
-   "h": 445,
-   "ph": false
-  },
-  "hand_soft": {
-   "s": "ui",
-   "x": 0,
-   "y": 0,
-   "w": 313,
-   "h": 450,
-   "ph": false
-  },
-  "hand_square": {
-   "s": "ui",
-   "x": 0,
-   "y": 0,
-   "w": 273,
-   "h": 445,
-   "ph": false
-  },
-  "face_oval_round": {
-   "s": "head",
-   "x": 263,
-   "y": 44,
-   "w": 499,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_square_round": {
-   "s": "head",
-   "x": 263,
-   "y": 44,
-   "w": 499,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_square_pointed": {
-   "s": "head",
-   "x": 263,
-   "y": 44,
-   "w": 499,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_square_protrude": {
-   "s": "head",
-   "x": 263,
-   "y": 44,
-   "w": 499,
-   "h": 722,
-   "ph": true,
-   "chinY": 764
-  },
-  "face_long_round": {
-   "s": "head",
-   "x": 287,
-   "y": 44,
-   "w": 450,
-   "h": 735,
-   "ph": true,
-   "chinY": 777
-  },
-  "face_long_pointed": {
-   "s": "head",
-   "x": 287,
-   "y": 44,
-   "w": 450,
-   "h": 735,
-   "ph": true,
-   "chinY": 777
-  },
-  "face_long_protrude": {
-   "s": "head",
-   "x": 287,
-   "y": 44,
-   "w": 450,
-   "h": 769,
-   "ph": true,
-   "chinY": 811
-  },
-  "face_round_round": {
-   "s": "head",
-   "x": 257,
-   "y": 44,
-   "w": 509,
-   "h": 661,
-   "ph": true,
-   "chinY": 703
-  },
-  "face_round_pointed": {
-   "s": "head",
-   "x": 257,
-   "y": 44,
-   "w": 509,
-   "h": 661,
-   "ph": true,
-   "chinY": 703
-  },
-  "face_round_protrude": {
-   "s": "head",
-   "x": 257,
-   "y": 44,
-   "w": 509,
-   "h": 695,
-   "ph": true,
-   "chinY": 737
-  },
-  "face_fire_base": {
-   "s": "head",
-   "x": 255,
-   "y": 44,
-   "w": 513,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_fire_round": {
-   "s": "head",
-   "x": 255,
-   "y": 44,
-   "w": 513,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_fire_pointed": {
-   "s": "head",
-   "x": 255,
-   "y": 44,
-   "w": 513,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_fire_protrude": {
-   "s": "head",
-   "x": 255,
-   "y": 44,
-   "w": 513,
-   "h": 722,
-   "ph": true,
-   "chinY": 764
-  },
-  "face_earth_round": {
-   "s": "head",
-   "x": 256,
-   "y": 44,
-   "w": 512,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_earth_pointed": {
-   "s": "head",
-   "x": 256,
-   "y": 44,
-   "w": 512,
-   "h": 688,
-   "ph": true,
-   "chinY": 730
-  },
-  "face_earth_protrude": {
-   "s": "head",
-   "x": 256,
-   "y": 44,
-   "w": 512,
-   "h": 722,
-   "ph": true,
-   "chinY": 764
+   "y": 9,
+   "w": 600,
+   "h": 420,
+   "ph": true
   },
   "hair_short_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -910,7 +685,7 @@
   "hair_bob_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -918,7 +693,7 @@
   "hair_bob_back": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -926,7 +701,7 @@
   "hair_long_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -934,7 +709,7 @@
   "hair_long_back": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -942,7 +717,7 @@
   "hair_ponytail_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -950,7 +725,7 @@
   "hair_ponytail_back": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -958,7 +733,7 @@
   "hair_bun_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -966,7 +741,7 @@
   "hair_buzz_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -974,7 +749,7 @@
   "hair_medium_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -982,7 +757,7 @@
   "hair_medium_back": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -990,7 +765,7 @@
   "hair_wavy_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -998,7 +773,7 @@
   "hair_wavy_back": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -1006,7 +781,7 @@
   "hair_twintail_front": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
    "ph": true
@@ -1014,9 +789,41 @@
   "hair_twintail_back": {
    "s": "head",
    "x": 72,
-   "y": -123,
+   "y": -121,
    "w": 880,
    "h": 1500,
+   "ph": true
+  },
+  "hand_soft": {
+   "s": "ui",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
+   "ph": true
+  },
+  "hand_slender": {
+   "s": "ui",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
+   "ph": true
+  },
+  "hand_square": {
+   "s": "ui",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
+   "ph": true
+  },
+  "hand_small": {
+   "s": "ui",
+   "x": 0,
+   "y": 0,
+   "w": 240,
+   "h": 240,
    "ph": true
   },
   "master": {
