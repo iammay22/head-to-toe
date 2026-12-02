@@ -642,8 +642,9 @@ function alphaOf(id) {   // 圖層在頭部座標裡的透明度（1024×1100）
   return alphaCache[id] = a;
 }
 const earFitCache = {};
-function fitEar(earId, fid, target) {
-  target = Math.round(target); const k = earId + '|' + fid + '|' + target; if (earFitCache[k]) return earFitCache[k];
+function fitEar(earId, fid, target, topTarget) {
+  target = Math.round(target); topTarget = topTarget == null ? null : Math.round(topTarget);
+  const k = earId + '|' + fid + '|' + target + '|' + topTarget; if (earFitCache[k]) return earFitCache[k];
   if (!IMG[earId] || !IMG[fid]) return earFitCache[k] = {dx: 0, dy: 0};
   const ea = alphaOf(earId), fa = alphaOf(fid), cx = Math.round(HD.cx);
   // 左耳實際的上緣、下緣
@@ -651,7 +652,8 @@ function fitEar(earId, fid, target) {
   for (let y = 0; y < 1100; y++) for (let x = 0; x < cx - 60; x++) if (ea[y * HC_W + x] > 100) { if (top < 0) top = y; bot = y; break; }
   if (top < 0) return earFitCache[k] = {dx: 0, dy: 0};
   // 耳朵和鼻子等高：耳朵上下的中點對齊鼻子上下的中點（target 由 layoutFace 算好傳進來）
-  const dy = Math.round(target - (top + bot) / 2);
+  // 高位耳例外：照書上「耳高過眉」，耳朵上緣拉到眉毛上面（topTarget），不然會被拉回跟別的耳朵一樣高
+  const dy = topTarget != null ? topTarget - top : Math.round(target - (top + bot) / 2);
   const row = Math.round((top + bot) / 2);   // 耳朵中間那一列（還沒移動前）
   // 這一列左耳最靠內的點，跟臉在「移動後那一列」的左邊緣
   let inner = -1;
@@ -821,13 +823,14 @@ function layoutFace(c, fid) {
   sc(L.mouth); L.mouth.line = Y(L.mouth.line); L.mouth.half *= F;
   L.brow.sy = F;
   L.earTarget = (L.nose.top + L.nose.bot) / 2 - fy;
+  L.earTop = Y(browY) - 45 - fy;   // 眉毛上緣再往上一點，給高位耳用
   return L;
 }
 function renderHead(c) {
   const headKey = [faceId(c), c.gender, c.ears, c.skin, c.chin, c.brows, c.eyes, c.nose, c.mouth, c.moles.join('.'), c.upper, c.mid, c.lower, c.browDist, c.eyeSize, c.noseWidth, c.mouthSize, c.featY, c.hair, c.bang, c.hairColor, c.weight, c.shoulder].join('|');
   if (cache.head === headKey) return; cache.head = headKey;
   const fid = faceId(c), fm = META.faces[fid] || {hwEar: HD.hwEar};
-  const earId = 'ears_' + PARTS.ears.options[c.ears].id, LY = layoutFace(c, fid), earFit = fitEar(earId, fid, LY.earTarget);
+  const earId = 'ears_' + PARTS.ears.options[c.ears].id, LY = layoutFace(c, fid), earFit = fitEar(earId, fid, LY.earTarget, earId === 'ears_high' ? LY.earTop : null);
   const lowK = 1 + sl(c.lower, .07), fy = sl(c.featY, 14);
   const skinKey = [fid, c.skin, c.lower, c.featY, c.gender, c.weight, c.shoulder].join('|');
   if (cache.skin !== skinKey) {
@@ -842,7 +845,7 @@ function renderHead(c) {
     cache.skin = skinKey;
   }
   // 耳朵自己一層：畫在後髮前面、前髮後面，一樣跟著膚色換
-  const earKey = [earId, fid, Math.round(LY.earTarget), c.lower, fy, c.skin].join('|');
+  const earKey = [earId, fid, Math.round(LY.earTarget), Math.round(LY.earTop), c.lower, fy, c.skin].join('|');
   if (cache.ear !== earKey) {
     const e = earC.getContext('2d', {willReadFrequently: true}); e.clearRect(0, 0, HC_W, HC_H); e.save(); e.translate(0, OY);
     drawPair(e, earId, {dx: earFit.dx, dy: earFit.dy + fy}); e.restore();
@@ -1030,7 +1033,28 @@ function change(fn, quiet) {
   undoStack.push(JSON.stringify(ch)); if (undoStack.length > 40) undoStack.shift();
   fn(); persist(); if (!quiet) snd.pop(); redraw();
 }
-function thumb(id) { return IT[id] ? '<img src="' + IT[id].src + '" alt="">' : ''; }
+// 耳朵圖是整顆頭那麼寬的一張，直接當縮圖會兩耳分在兩端、還偏上。左右各自裁到實際範圍再並排，上下置中
+const thumbCache = {};
+function thumbSrc(id) {
+  if (!IT[id]) return '';
+  if (!id.startsWith('ears_') || !IMG[id]) return IT[id].src;
+  if (thumbCache[id]) return thumbCache[id];
+  const it = IT[id], im = IMG[id], w = Math.round(it.w), h = Math.round(it.h);
+  const cv = mk(w, h), x = cv.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, split = Math.round(HD.cx - it.x);
+  const box = (x0, x1) => { let l = 1e9, t = 1e9, r = -1, b = -1;
+    for (let y = 0; y < h; y++) for (let xx = x0; xx < x1; xx++) if (d[(y * w + xx) * 4 + 3] > 40) { if (xx < l) l = xx; if (xx > r) r = xx; if (y < t) t = y; if (y > b) b = y; }
+    return r < 0 ? null : [l, t, r + 1, b + 1]; };
+  const A = box(0, split), B = box(split, w);
+  if (!A || !B) return thumbCache[id] = it.src;
+  const top = Math.min(A[1], B[1]), bot = Math.max(A[3], B[3]), eh = bot - top, gap = Math.round(eh * .35);
+  const H = Math.max(eh, Math.round(h * .9)), W = (A[2] - A[0]) + gap + (B[2] - B[0]), oy = Math.round((H - eh) / 2);   // 高度固定，大耳小耳看得出差別
+  const out = mk(W, H), o = out.getContext('2d');
+  o.drawImage(cv, A[0], top, A[2] - A[0], eh, 0, oy, A[2] - A[0], eh);
+  o.drawImage(cv, B[0], top, B[2] - B[0], eh, W - (B[2] - B[0]), oy, B[2] - B[0], eh);
+  return thumbCache[id] = out.toDataURL('image/png');
+}
+function thumb(id) { return IT[id] ? '<img src="' + thumbSrc(id) + '" alt="">' : ''; }
 function phTag(id) { return IT[id] && IT[id].ph ? '<span class="ph">佔位</span>' : ''; }
 function optGrid(key, assetOf) {
   return '<div class="grid">' + PARTS[key].options.map((o, i) => {
@@ -1553,7 +1577,7 @@ function renderDex() {
       for (const o of PARTS[k].options) {
         const ok = seen.has(k + ':' + o.id); all++; if (ok) n++;
         const aid = DEX_ASSET[k] && DEX_ASSET[k](o);
-        h += '<div class="dexitem' + (ok ? '' : ' lock') + '">' + (aid && IT[aid] ? '<img src="' + IT[aid].src + '" alt="">' : '') +
+        h += '<div class="dexitem' + (ok ? '' : ' lock') + '">' + (aid && IT[aid] ? '<img src="' + thumbSrc(aid) + '" alt="">' : '') +
              '<b>' + (ok ? o.name : '？？？') + '</b><small>' + (ok ? o.text : '看相時用過就會解鎖') + '</small></div>';
       }
       h += '</div>';
@@ -1794,7 +1818,7 @@ function endDay() {
 }
 function inspectHtml(c, k) {
   const o = PARTS[k].options[c[k]], aid = DEX_ASSET[k] && DEX_ASSET[k](o);
-  return '<div class="insp">' + (aid && IT[aid] ? '<img src="' + IT[aid].src + '" alt="">' : '') + '<div><b>' + SPOT_LABEL[k] + '・' + o.name + '</b><br>' + o.text + '</div></div>';
+  return '<div class="insp">' + (aid && IT[aid] ? '<img src="' + thumbSrc(aid) + '" alt="">' : '') + '<div><b>' + SPOT_LABEL[k] + '・' + o.name + '</b><br>' + o.text + '</div></div>';
 }
 function showPartStep() {
   const c = bs.list[bs.i].c; bs.phase = 'part';
